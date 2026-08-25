@@ -1,0 +1,7 @@
+interface:
+  display_name: "Multi-Agent"
+  short_description: "Orchestrate structured multi-agent research"
+  default_prompt: "Use $multi-agent deep to classify this problem, explore genuinely different approach families, maintain a concise research registry, adversarially review leading candidates, and separate RESEARCH, PLAN, EXECUTION, and VALIDATION."
+
+policy:
+  allow_implicit_invocation: true
