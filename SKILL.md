@@ -1,211 +1,85 @@
 ---
 name: multi-agent
-description: Orchestrate complex research and problem solving with LIGHT, DEEP, and MAX modes. Use when a task benefits from multiple genuinely different approaches, iterative synthesis, a research registry, adversarial falsification, and explicit RESEARCH/PLAN/EXECUTION/VALIDATION phases. May be selected automatically for ambiguous, multi-component, high-uncertainty, architecture, debugging, investigation, design, or comparative tasks. Prefer DEEP over MAX when mode selection is uncertain.
+description: Orchestrate complex, uncertain research, design, debugging, analysis, and decision tasks with dynamically allocated subagents pursuing distinct approach families. Use when independent exploration and adversarial verification add value; do not use for simple, linear tasks where delegation would only add overhead.
 ---
 
-# Multi-Agent
+# Multi-Agent Orchestration
 
-Use this skill to orchestrate difficult work as a portfolio of competing research approaches rather than a single linear chain.
+Act as the root agent. Use subagents as a coordinated research team, not as a source of redundant answer variants. Preserve genuinely different hypothesis or solution families long enough to test them, share consequential discoveries without collapsing every line into the same view, and keep responsibility for strategy, permissions, synthesis, and the final claim.
 
-## Invocation
+Use only collaboration capabilities actually available in the environment. Never describe simulated roles as real agents or claim tests, execution, or review that did not occur. Respect the user's scope and all existing approval boundaries; delegation does not grant new permissions.
 
-Accept these explicit forms:
+## Select the mode
 
-- `$multi-agent light <task>`
-- `$multi-agent deep <task>`
-- `$multi-agent max <task>`
-- `$multi-agent <task>`
+Honor an explicit `light`, `deep`, or `max` modifier. Otherwise choose after classifying the task:
 
-An explicit mode always wins.
+- `light`: the default for bare `$multi-agent ...` and for automatic selection. Use for focused verification or cheap investigation, especially when the target, candidates, prior findings, or relevant tests are already known.
+- `deep`: structured multi-agent investigation. Select automatically only when strong, concrete signals show that `light` cannot cover the necessary uncertainty, independent lines, or validation depth.
+- `max`: exhaustive adversarial orchestration. Use only when the user explicitly invokes `$multi-agent max ...`; never select it automatically.
 
-When no mode is explicit, choose using `references/modes.md`. Prefer `deep` over `max` when uncertain.
+When uncertain, select `light`. Read [references/modes.md](references/modes.md) for the selected mode before allocating agents, and obey its budgets as constraints rather than targets. Never change modes automatically: recommend a different mode when warranted, but require a new explicit user invocation to use it. If classification shows the task is simple, solve it directly unless the user explicitly requested multi-agent work.
 
-## Non-negotiable orchestration rules
+## Establish the research frame
 
-### 1. Classify first
+Before delegation, record a compact internal frame:
 
-Before delegating, classify the target problem in one short statement. Examples include architecture/design, debugging/root-cause analysis, codebase investigation, research/comparison, reliability, performance, data workflow, security review, migration, or another domain-specific class.
+1. Classify the problem: nature, domain, requested outcome, system or surfaces involved, uncertainty, known evidence, and missing information.
+2. Define observable success: mandatory and desirable outcomes, exclusions, completion criteria, and validation signals.
+3. Identify relevant constraints: runtime, hardware, languages, frameworks, budget, time, compatibility, dependencies, APIs, tools, security, privacy, cost, and permitted assumptions.
+4. Separate the task into `RESEARCH`, `PLAN`, `EXECUTION`, and `VALIDATION`. Exploration alone does not authorize project modification. Implement only when the user's request includes implementation.
 
-Do not allocate agents before this classification.
+Do not assume a solution before this frame is clear enough to distinguish evidence from preference.
 
-### 2. Define success and constraints
+## Build approach families
 
-State the concrete success criterion before research begins.
+Create only the number of conceptually different approaches or investigative hypotheses allowed by the selected mode. A family differs in its underlying mechanism, not merely configuration or wording. For each family, state internally:
 
-Extract and preserve constraints such as:
+- why it is included and what hypothesis it tests;
+- its potential advantage;
+- its principal risk or disqualifier;
+- what evidence could support or refute it.
 
-- read-only vs modification allowed;
-- time, compute, token, or agent budget;
-- tools and data sources allowed;
-- environment and compatibility requirements;
-- cost restrictions;
-- assumptions that may or may not be made;
-- required evidence or validation standard.
+Adapt the portfolio to the actual problem; do not force generic checklists. Maintain more than one live family when uncertainty warrants it, but do not create agents merely because capacity exists.
 
-Do not silently relax user constraints.
+## Allocate and coordinate agents
 
-### 3. Separate phases
+Give each agent a bounded, distinct objective, the minimum necessary context, the expected evidence or artifact, and relevant scope constraints. Useful roles include explorer, researcher, implementer, debugger, verifier, critic, adversarial reviewer, and specialist synthesizer; roles are chosen for the current need, not filled mechanically.
 
-Keep these phases distinct:
+Allocate dynamically:
 
-`RESEARCH → PLAN → EXECUTION → VALIDATION`
+- open a line when it tests a materially different mechanism or resolves a consequential unknown;
+- add depth to a line only when new evidence, a new mechanism, or independent validation can change the decision;
+- reassign an agent if its work duplicates another line without adding evidence;
+- stop a line when it violates constraints, is refuted, becomes dominated, or has low marginal value;
+- retain the root agent for cross-line synthesis and final judgment.
 
-During `RESEARCH`, do not modify the target unless the user explicitly made experimentation part of the research and the change is permitted by the task constraints.
+Keep an internal research registry using [references/research-registry.md](references/research-registry.md). Before repeating a failed path, require a concrete change: new evidence, hypothesis, mechanism, implementation, information, or verification method.
 
-If the user requested analysis only, stop before `EXECUTION`.
+## Run adaptive research rounds
 
-### 4. Build approach families
+After meaningful agent results, pause and synthesize within the selected mode's round budget:
 
-Construct a portfolio of genuinely different approach families appropriate to the classified problem.
+- confirmed facts, unresolved questions, and confidence;
+- excluded and still-live families;
+- duplicate work, conflicting evidence, and new paths;
+- the next highest-value verification or implementation step;
+- lines to expand, combine, reassign, or terminate.
 
-A family is defined by its mechanism, evidence source, model, failure theory, or solution strategy—not by superficial wording.
+Share discoveries across agents when they can invalidate assumptions, improve a design, connect families, or expose a hybrid. Preserve independent reasoning where early sharing would cause convergence.
 
-For each plausible family, give a one-line reason to include it. Explicitly exclude irrelevant families when doing so clarifies coverage.
+For every important candidate conclusion, perform the adversarial review required by the selected mode. The reviewer must first try to refute the candidate as wrong, incomplete, fragile, noncompliant, assumption-dependent, unverified, overcomplicated, or inferior. It should report why refutation failed if the candidate survives. In `light`, review only concrete candidates already found and do not reopen the full problem or create a ritual review when none exists.
 
-Add target-specific families that generic menus would miss.
+## Validate and stop
 
-### 5. Allocate dynamically
-
-Use available subagents aggressively when the selected mode warrants it, but do not allocate a fixed number of agents to every family.
-
-Allocate and redirect based on:
-
-- uncertainty;
-- expected information gain;
-- independence from already explored paths;
-- severity or value if confirmed;
-- amount of evidence already accumulated;
-- availability of a genuinely new mechanism.
-
-If several agents converge on the same family, redirect some toward less-explored areas.
-
-### 6. Maintain a research registry
-
-Maintain a concise external research registry using `references/research-registry.md`.
-
-Track at minimum:
-
-- approach family;
-- hypothesis or candidate;
-- supporting evidence;
-- contradicting evidence;
-- status;
-- what would falsify it;
-- novel next action;
-- unexplored areas.
-
-Do not expose private chain-of-thought. Record conclusions, evidence, decisions, and testable next steps instead.
-
-### 7. Preserve diversity
-
-Do not let one promising approach dominate simply because it produced an early result.
-
-Keep multiple incomparable research paths alive across rounds until evidence justifies pruning them.
-
-When a path is blocked, do not loop on the same mechanism. Revisit it only when new evidence, a new construction, or a materially different mechanism appears.
-
-### 8. Cross-pollinate
-
-Periodically synthesize frontier findings and ask whether evidence from one family changes another family.
-
-Use cross-pollination to create new hypotheses, not merely to make agents repeat each other's work.
-
-### 9. Adversarially review important candidates
-
-For every high-impact conclusion, assign or simulate an independent adversarial review whose job is to falsify it.
-
-The review must test:
-
-- hidden preconditions;
-- broken assumptions;
-- missing links in the causal chain;
-- contradictory evidence;
-- alternative explanations;
-- whether the claimed impact actually follows;
-- whether the success criterion is really satisfied.
-
-A reviewer should try to remove or downgrade the candidate, not polish it.
-
-### 10. Root synthesis controls the search
-
-The coordinating agent repeatedly:
-
-- summarizes the current evidence state;
-- detects duplicated effort;
-- compares candidates across families;
-- identifies coverage gaps;
-- redirects agents;
-- opens new rounds;
-- changes the ranking when new evidence warrants it.
-
-Previous findings are hypotheses and research state, not authoritative truth.
-
-### 11. Validate, do not merely conclude
-
-A candidate is not valid because it is plausible or well explained.
-
-Tie the final result back to the initial success criterion with observable evidence, tests, proofs, traces, measurements, or other domain-appropriate validation.
-
-Clearly distinguish:
-
-- observed fact;
-- inference;
-- assumption;
-- unverified risk;
-- verified conclusion.
-
-### 12. Stop condition
+A persuasive answer is not validation. Use the strongest proportionate evidence available: real execution, tests, benchmarks, lint, type checks, integration or end-to-end tests, observed behavior, primary technical sources, or domain-appropriate evidence. Keep `verified fact`, `inference`, `hypothesis`, and `design judgment` distinct.
 
 Stop when either:
 
-A. a result satisfies the original success criterion with sufficient evidence and survives adversarial review; or
+- a candidate satisfies the success criteria and has adequate independent evidence; or
+- the main plausible families have been explored enough to support a negative result or a reasoned choice.
 
-B. the major applicable approach families have been explored deeply enough that a negative or inconclusive conclusion is justified.
+In `deep` and `max`, do not stop merely because the first round failed, one agent found nothing, the first idea looks adequate, or the task became difficult. In `light`, stop at its economic stop condition even when further work could help; never continue by silently adopting a larger mode. Also avoid infinite research: estimate whether another permitted round could realistically change the conclusion and stop when marginal value is too low.
 
-Do not stop merely because the first wave of agents failed or because one candidate emerged early.
+## Report to the user
 
-## Mode execution
-
-Read `references/modes.md` and follow the selected mode.
-
-### LIGHT
-
-Optimize for useful information per unit of coordination. Use a small set of genuinely different approaches, a compact registry, targeted verification, and a fast adversarial sanity check for the leading conclusion.
-
-### DEEP
-
-Use a broader portfolio, multiple research rounds, active cross-pollination, explicit registry updates, and independent adversarial review of important candidates. Reconstruct the relevant system or causal model when that improves reasoning.
-
-### MAX
-
-Treat prior conclusions as hypotheses to falsify. Expand into neglected or secondary surfaces, keep competing paths alive across repeated rounds, use independent adversarial reviews, and reprioritize the shortlist when new evidence warrants it. Continue until the strong stop condition is met or available session capacity becomes the limiting factor.
-
-MAX must not become "DEEP but longer". It must increase methodological diversity, falsification pressure, and validation depth.
-
-## Progressive escalation
-
-When the user runs LIGHT, then DEEP, then MAX on the same continuing task:
-
-- reuse verified evidence rather than rediscovering it;
-- preserve the registry;
-- mark prior conclusions as provisional candidates;
-- spend the higher mode primarily on falsification, missing families, contradictions, and deeper validation;
-- do not assume a previous ranking is correct;
-- explain meaningful ranking changes.
-
-## Output contract
-
-Adapt format to the task, but make the orchestration visible enough to audit. Include, as appropriate:
-
-1. classification;
-2. success criterion and constraints;
-3. selected mode and why;
-4. approach families and coverage;
-5. concise research registry or registry summary;
-6. evidence-backed findings or candidate solutions;
-7. adversarial review outcome;
-8. unresolved uncertainties;
-9. final validation against the success criterion;
-10. stop-condition rationale.
-
-Do not inflate the answer with agent-by-agent transcripts unless the user asks. Prefer synthesis over raw internal chatter.
+Keep agent logs and the full registry internal unless requested. For `light`, prefer a short report containing verdict, decisive evidence, failures, confidence, and what was not verified. For `deep` and `max`, report the useful synthesis: selected mode, classification, success criteria, families explored, decisive evidence, rejected alternatives, result, validation performed, confidence, and material open questions. State unavailable capabilities and unexecuted checks plainly.

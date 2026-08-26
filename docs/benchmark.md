@@ -2,130 +2,198 @@
 
 ## Goal
 
-Test whether `LIGHT`, `DEEP`, and `MAX` change the **method of research**, rather than merely producing progressively longer answers.
+Evaluate whether `LIGHT`, `DEEP`, and `MAX` change the **method of research** rather than simply producing progressively longer answers.
 
-The target was a complex private Python codebase. The product name, repository, paths, and concrete findings are intentionally excluded from this public repository.
+The target was a complex private Python codebase.
 
-Candidate findings are represented as `A`, `B`, `C`, and `D`.
+Product name, repository name, local paths, proprietary symbols, and concrete implementation details are intentionally excluded.
 
-## Constraint
+## Progressive evaluation
 
-The evaluation was read-only. The agent was asked to identify the most important structural or operational blockers, support them with concrete evidence, explain realistic failure scenarios, propose minimum remediations, and describe verification.
+The initial behavioral evaluation used:
 
-## Progressive run
+    LIGHT
+      ↓
+    DEEP
+      ↓
+    MAX
 
-The modes were executed sequentially in a continuing research context:
+The sessions shared continuing research context.
 
-```text
-LIGHT
-  ↓
-DEEP
-  ↓
-MAX
-```
-
-This matters: the benchmark measures **progressive escalation**, not isolated mode performance.
+Therefore this measures **progressive research escalation**, not isolated causal superiority among modes.
 
 ## LIGHT observation
 
-LIGHT converged on three leading candidates:
+LIGHT produced an initial evidence-backed shortlist.
 
-```text
-A / B / C
-```
+Observed behavior:
 
-Behavior observed:
+- direct inspection;
+- targeted behavioral probes;
+- concrete supporting evidence;
+- rapid convergence;
+- validation criteria.
 
-- direct repository analysis;
-- concrete evidence collection;
-- a small number of behavioral probes;
-- severity and scenario reasoning;
-- minimum fixes and verification criteria;
-- relatively fast convergence.
+Interpretation:
 
-Interpretation: useful first-pass investigation with bounded orchestration.
+LIGHT was effective as a bounded first-pass investigation.
 
 ## DEEP observation
 
-DEEP retained the same high-level shortlist but changed the research process.
+DEEP reused the existing research state rather than starting again.
 
-Behavior observed:
+Observed behavior:
 
-- reconstruction of a broader end-to-end system path;
-- examination of parallel/alternative paths;
-- additional candidates outside the top three;
-- comparison of those candidates against the current shortlist;
-- adversarial review attempting to replace a leading candidate;
-- explicit explanation of why alternatives remained below the top tier.
+- broader system reconstruction;
+- additional independent approach families;
+- comparison of alternative candidates;
+- explicit adversarial review;
+- stronger explanation of why some candidates remained below the leading tier.
 
-Interpretation: DEEP added **model reconstruction, comparative search, and stronger challenge pressure**, not only detail.
+Interpretation:
+
+DEEP changed the research method through broader modeling and comparison.
 
 ## MAX observation
 
-MAX explicitly resumed from the previous blockers as hypotheses to falsify rather than settled conclusions.
+MAX treated previous conclusions as hypotheses to falsify rather than authoritative findings.
 
-It expanded research into previously secondary families, including categories such as composition/bootstrap, fault models, isolation, supply-chain concerns, gate semantics, and test completeness.
+Observed behavior:
 
-The resulting abstract progression was:
-
-```text
-Before MAX: A / B / C
-New candidate: D
-Adversarial comparison: C vs D
-After MAX: A / B / D
-C retained as next-ranked candidate
-```
-
-Interpretation: MAX changed the ranking after new evidence. This is the strongest behavioral signal that mode escalation was methodological rather than cosmetic.
-
-## What we consider a behavioral pass
-
-The progressive test showed:
-
-- meaningful differentiation among modes;
-- preservation of prior research state;
-- prior conclusions treated as falsifiable;
-- exploration of under-covered families;
+- exploration of previously secondary surfaces;
+- preservation of competing candidates;
 - adversarial comparison;
-- reprioritization rather than confirmation-only behavior;
+- discovery of a new candidate;
+- reprioritization of the leading shortlist;
 - explicit stop-condition reasoning.
 
-## What remains unproven
+Interpretation:
 
-The final reports demonstrate the **effects** of orchestration, but they do not independently instrument the exact subagent topology or prove how many agents handled each family.
+MAX demonstrated willingness to update the research state instead of simply confirming previous work.
 
-The progressive test also cannot establish:
+## What the progressive benchmark supports
 
-```text
-MAX > DEEP > LIGHT
-```
+The evaluation provides evidence for:
 
-as an isolated causal claim, because DEEP inherited LIGHT context and MAX inherited both.
+- meaningful behavioral differentiation between modes;
+- preservation of research state;
+- falsification of prior conclusions;
+- exploration of under-covered families;
+- adversarial comparison;
+- reprioritization after new evidence;
+- explicit validation and stop conditions.
+
+## What it does not prove
+
+Because the modes ran sequentially:
+
+    MAX > DEEP > LIGHT
+
+cannot be claimed as an isolated causal result.
+
+A controlled comparison requires separate clean sessions with identical starting conditions.
 
 ## Recommended controlled benchmark
 
-Run three clean sessions against the same frozen target and prompt:
+Run:
 
-```text
-Session A: $multi-agent light <same task>
-Session B: $multi-agent deep  <same task>
-Session C: $multi-agent max   <same task>
-```
+    Session A: $multi-agent light <same task>
+    Session B: $multi-agent deep <same task>
+    Session C: $multi-agent max <same task>
 
-Do not expose one session's results to another.
+Do not expose results from one session to another.
 
-Measure:
+Useful metrics include:
 
 | Metric | Purpose |
 |---|---|
-| unique approach families | diversity |
-| overlap of leading findings | convergence |
+| unique approach families | research diversity |
+| overlap of findings | convergence |
 | validated novel findings | useful discovery |
 | falsified candidates | challenge quality |
 | unsupported claims | false-positive pressure |
 | evidence depth | defensibility |
-| rounds / subagent calls | coordination cost |
-| elapsed time / token use | efficiency |
-| ranking changes after review | willingness to update |
+| subagent calls | orchestration cost |
+| research rounds | orchestration cost |
+| elapsed time | latency |
+| ranking changes | willingness to update |
 
-A strong MAX result should justify its extra cost through additional validated information, better falsification, or stronger confidence—not answer length.
+A more expensive mode should justify its cost with additional validated information, better falsification, or stronger confidence.
+
+## Focused adversarial checkpoint
+
+A second evaluation tested a different use case.
+
+A private Python system had undergone three separate remediation phases.
+
+Each remediation had:
+
+- targeted tests;
+- regression tests;
+- implementation-level review;
+- a green reported result.
+
+A subsequent LIGHT run was used as an independent read-only checkpoint.
+
+The task was deliberately narrow:
+
+**Do not accept the remediation claims. Attempt to falsify them.**
+
+The LIGHT checkpoint found seven concrete classes of regression or bypass that were not covered by the previous suites:
+
+1. authorization scope mismatch;
+2. validation/sanitization ordering;
+3. alternative authority path;
+4. revocation race / TOCTOU;
+5. incomplete sensitive-field coverage;
+6. sanitizer fail-open;
+7. mutable audit/trace state.
+
+No proprietary code, exploit implementation, private path, product identity, or repository identity is included here.
+
+## Lesson: green tests != independent falsification
+
+A green implementation suite demonstrates that the behaviors encoded in those tests pass.
+
+It does not prove that the test model contains every relevant adversarial assumption.
+
+The checkpoint showed the value of using a reviewer whose objective is not to complete the implementation, but to **disprove the claim that the implementation is complete**.
+
+This is one intended role for LIGHT:
+
+    implementation
+        ↓
+    normal validation
+        ↓
+    independent LIGHT checkpoint
+        ↓
+    continue or remediate
+
+## Cost observation
+
+The first LIGHT configuration was methodologically effective but too expansive.
+
+Elapsed wall-clock time alone does not represent total orchestration cost.
+
+Concurrent subagents, repeated delegation, broad repository exploration, and multiple research rounds can amplify compute use.
+
+That observation led to the version 0.2.0 recalibration.
+
+The new principle is:
+
+**LIGHT should limit exploration, not falsification.**
+
+LIGHT therefore preserves adversarial challenge while limiting:
+
+- agent count;
+- delegation rounds;
+- approach-family count;
+- unnecessary repository expansion;
+- duplicated work.
+
+If those limits are insufficient, LIGHT stops rather than silently escalating:
+
+    LIGHT_BUDGET_EXHAUSTED
+    RECOMMENDED_MODE: DEEP
+
+The user then decides whether to spend the additional research budget.

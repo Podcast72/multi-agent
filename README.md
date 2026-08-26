@@ -2,233 +2,312 @@
 
 A reusable **Codex skill for structured multi-agent research and problem solving**.
 
-`multi-agent` is designed for problems where a single linear pass is likely to converge too early. It forces the research process to classify the problem, explore genuinely different approach families, preserve competing hypotheses, cross-check evidence, and adversarially review leading conclusions before declaring success.
+`multi-agent` is designed for problems where a single linear pass is likely to converge too early. It organizes research around genuinely different approach families, explicit evidence, falsification, validation, and controlled escalation.
 
-It provides three operating modes:
+The skill provides three operating modes:
 
-- **LIGHT** — fast, bounded exploration with low coordination overhead.
-- **DEEP** — broader multi-agent investigation with a research registry, multiple rounds, and adversarial review.
-- **MAX** — aggressive falsification-oriented research that keeps alternative paths alive, redirects agents dynamically, and only stops after strong validation or justified exhaustion.
+- **LIGHT** — focused verification / cheap investigation.
+- **DEEP** — structured multi-agent investigation.
+- **MAX** — exhaustive adversarial orchestration.
 
-The skill can be invoked explicitly:
+Invocation:
 
-```text
-$multi-agent light <task>
-$multi-agent deep <task>
-$multi-agent max <task>
-```
+    $multi-agent light <task>
+    $multi-agent deep <task>
+    $multi-agent max <task>
+    $multi-agent <task>
 
-or without a mode:
-
-```text
-$multi-agent <task>
-```
-
-When no mode is specified, the skill chooses the level from task complexity. When uncertain between DEEP and MAX, it prefers **DEEP**.
+A bare invocation now defaults to **LIGHT**.
 
 > [!IMPORTANT]
 > This is an independent community skill. It is **not an official OpenAI skill** and is not endorsed or maintained by OpenAI.
 
 ## Why this exists
 
-Multi-agent systems can fail in a surprisingly boring way: several agents explore slightly different wordings of the same idea, converge on the first plausible answer, and then spend the remaining budget confirming it.
+Multi-agent systems can fail in a surprisingly ordinary way: several agents explore minor variations of the same idea, converge too early, and then spend the remaining budget confirming the first plausible answer.
 
-This skill is built around the opposite behavior:
+This skill is built around a different research model:
 
-```text
-CLASSIFY
-   ↓
-DEFINE SUCCESS + CONSTRAINTS
-   ↓
-BUILD DIVERSE APPROACH FAMILIES
-   ↓
-DYNAMIC AGENT ALLOCATION
-   ↓
-RESEARCH REGISTRY
-   ↓
-CROSS-POLLINATION
-   ↓
-ADVERSARIAL FALSIFICATION
-   ↓
-NEW ROUNDS / REDIRECTION
-   ↓
-VALIDATED RESULT OR JUSTIFIED NEGATIVE CONCLUSION
-```
+    CLASSIFY
+       ↓
+    DEFINE SUCCESS + CONSTRAINTS
+       ↓
+    BUILD DISTINCT APPROACH FAMILIES
+       ↓
+    COLLECT EVIDENCE
+       ↓
+    MAINTAIN RESEARCH STATE
+       ↓
+    ADVERSARIAL FALSIFICATION
+       ↓
+    VALIDATION
+       ↓
+    VERIFIED RESULT OR JUSTIFIED STOP
 
-The key idea is simple: **previous conclusions are research state, not truth**.
+The central idea is:
 
-## Core principles
+**Previous conclusions are research state, not truth.**
 
-1. **Classify before delegating.** Decide what kind of problem this is before allocating work.
-2. **Define success concretely.** Replace vague goals with observable acceptance criteria.
-3. **Explore families, not paraphrases.** Group work by mechanism or strategy, not by superficial wording.
-4. **Avoid premature convergence.** Keep incomparable approaches alive long enough to test them.
-5. **Track the search.** Maintain a concise registry of hypotheses, evidence, failures, and unexplored areas.
-6. **Redirect dynamically.** Do not keep spending agents on a blocked path unless a genuinely new mechanism appears.
-7. **Cross-pollinate.** Let discoveries from one frontier open new paths elsewhere.
-8. **Falsify leading candidates.** An independent adversarial review should try to break important conclusions.
-9. **Separate phases.** Keep `RESEARCH`, `PLAN`, `EXECUTION`, and `VALIDATION` distinct.
-10. **Use strong stop conditions.** Stop on validated success or justified coverage—not because the first wave ended.
+## Operating modes
 
-## Modes
+| Mode | Agents | Rounds | Families | Automatic selection |
+|---|---|---|---|---|
+| `LIGHT` | root + max 1 subagent | max 1 delegation round + focused review | max 2 | **YES, default** |
+| `DEEP` | bounded multiple agents | multiple | multiple | only for strong concrete need |
+| `MAX` | aggressive use of available capacity | multiple | broad portfolio | **NEVER** |
 
-| Mode | Best for | Coordination | Research behavior |
-|---|---|---:|---|
-| `light` | Bounded tasks, quick diagnosis, first pass | Low | Few distinct approaches, rapid evidence check, concise result |
-| `deep` | Ambiguous multi-component problems | Medium | Multiple approach families, registry, multiple rounds, adversarial review |
-| `max` | Hard/high-uncertainty investigations | High | Explicit falsification, underexplored surfaces, repeated synthesis and redirection, strong stop condition |
+The agent/subagent limits above are **skill-level orchestration constraints**. They are not hard counters enforced by the underlying platform.
 
-Full mode semantics are in [`references/modes.md`](references/modes.md).
+Full mode semantics are documented in `references/modes.md`.
+
+## LIGHT
+
+LIGHT is optimized for **useful information per unit of orchestration cost**.
+
+It prefers:
+
+- existing context;
+- known files and findings;
+- focused inspection;
+- micro-probes;
+- existing relevant tests;
+- at most two genuinely different approach families;
+- root + at most one subagent;
+- one delegation round;
+- a focused adversarial review;
+- concise evidence-backed output.
+
+LIGHT should not automatically perform a repository-wide exploration when the target is already known.
+
+LIGHT never promotes itself to DEEP.
+
+If the problem cannot be resolved inside the LIGHT orchestration budget, it stops and reports:
+
+    LIGHT_BUDGET_EXHAUSTED
+    RECOMMENDED_MODE: DEEP
+
+The user can then explicitly choose whether the additional research cost is justified.
+
+## LIGHT should limit exploration, not falsification
+
+This is the main design lesson behind version 0.2.0.
+
+> **LIGHT should limit exploration, not falsification.**
+
+A cheaper mode should not become an uncritical mode.
+
+LIGHT reduces:
+
+- number of agents;
+- number of research rounds;
+- breadth of exploration;
+- duplicated work;
+- unnecessary repository scanning.
+
+It preserves the ability to challenge the leading conclusion and actively look for evidence that would falsify it.
+
+## DEEP
+
+DEEP is intended for ambiguous, cross-component, or structurally difficult problems.
+
+It can use:
+
+- multiple agents;
+- multiple approach families;
+- multiple rounds;
+- explicit research registry updates;
+- model or dependency reconstruction;
+- cross-pollination between research paths;
+- independent adversarial review;
+- dynamic reprioritization.
+
+DEEP may be automatically selected only when there is a **strong and concrete reason** that LIGHT would be insufficient.
+
+DEEP never automatically promotes itself to MAX.
+
+## MAX
+
+MAX is intended for unusually difficult, high-impact, high-uncertainty, or explicitly exhaustive investigations.
+
+It emphasizes:
+
+- broad research portfolios;
+- neglected and secondary surfaces;
+- repeated synthesis;
+- aggressive falsification;
+- dynamic agent redirection;
+- multiple independent reviews;
+- preservation of competing hypotheses;
+- strong stop conditions;
+- willingness to change the current ranking.
+
+MAX must not become merely "DEEP with more tokens".
+
+MAX is **explicit-only**:
+
+    $multi-agent max <task>
+
+It is never selected automatically.
 
 ## Phase model
 
+The skill separates four phases:
+
+    RESEARCH → PLAN → EXECUTION → VALIDATION
+
 ### RESEARCH
 
-Read, inspect, measure, compare, and form hypotheses. Do not modify the target merely to make analysis easier.
+Inspect, measure, compare, test hypotheses, and collect evidence.
 
 ### PLAN
 
-Turn validated findings into a concrete implementation or remediation plan. Distinguish minimum viable changes from optional hardening.
+Convert validated findings into a concrete implementation or remediation plan.
 
 ### EXECUTION
 
-Only when the user asked for implementation: make the approved changes while preserving the constraints established during research.
+Only when requested, perform the approved changes.
 
 ### VALIDATION
 
-Test the result against the original success criteria. A result is not valid merely because the implementation completed.
+Verify the result against the original success criteria.
+
+Completion of implementation is not itself proof of success.
 
 ## Research registry
 
-The registry prevents invisible repetition and confirmation bias. A compact entry looks like:
+The registry prevents duplicated effort and invisible assumption drift.
 
-```text
-Family: state consistency
-Hypothesis: retries can duplicate an irreversible effect
-Evidence for: two independent code paths lack a shared claim
-Evidence against: caller may provide an idempotency key
-Status: OPEN
-Novel next step: trace where the key is generated and persisted
-```
+A research entry tracks externally useful state such as:
 
-See [`references/research-registry.md`](references/research-registry.md).
+- approach family;
+- candidate hypothesis;
+- evidence for;
+- evidence against;
+- status;
+- falsification condition;
+- next useful action;
+- confidence.
 
-## Anonymized behavioral benchmark
+The registry must contain conclusions and evidence, not private chain-of-thought.
 
-The first behavioral evaluation used the same complex private codebase in a progressive sequence:
+See `references/research-registry.md`.
 
-```text
-LIGHT → DEEP → MAX
-```
+## Behavioral testing
 
-The target itself and its findings are intentionally omitted. We represent candidate findings as `A`, `B`, `C`, and `D`.
+The skill has been evaluated on a complex private Python codebase using progressive research:
 
-Observed progression:
+    LIGHT → DEEP → MAX
 
-```text
-LIGHT
-  → found A / B / C
-  → direct evidence and validation probes
+Observed behavior included:
 
-DEEP
-  → retained A / B / C
-  → reconstructed a broader system model
-  → compared alternative candidates
-  → performed adversarial review
+- LIGHT identifying an initial evidence-backed shortlist;
+- DEEP reconstructing a broader system model and comparing alternatives;
+- MAX treating previous conclusions as hypotheses to falsify;
+- MAX opening previously underexplored research families;
+- ranking changes when new evidence justified them.
 
-MAX
-  → treated A / B / C as hypotheses to falsify
-  → opened previously secondary research families
-  → discovered D
-  → compared D against the existing shortlist
-  → replaced C with D in the top tier
-  → moved C down rather than silently discarding it
-```
+The important result was not increased answer length. It was a change in **research methodology**.
 
-The important result was **not that MAX produced more text**. It changed the research state after falsification and comparison.
+See `docs/benchmark.md`.
 
-### What the benchmark does prove
+## Focused adversarial checkpoint
 
-It provides behavioral evidence that the modes can escalate **methodologically** rather than only in verbosity:
+A later real-world test provided an additional lesson.
 
-- broader model reconstruction at DEEP;
-- explicit adversarial review;
-- falsification of prior conclusions at MAX;
-- reprioritization when new evidence appears;
-- a stronger stop condition.
+A private Python system had undergone three remediation phases. Existing targeted and regression suites were green.
 
-### What it does not prove
+LIGHT was then used as an independent read-only reviewer.
 
-The run was sequential and inherited prior context. Therefore it is a test of **progressive research escalation**, not a controlled proof that MAX independently outperforms DEEP or LIGHT.
+Instead of accepting the remediation reports, it treated each claimed fix as a hypothesis to falsify.
 
-A stricter benchmark should run the same task in three isolated sessions with identical starting context and compare novelty, overlap, evidence quality, false positives, cost, and time.
+The checkpoint identified seven concrete regression classes that had not been covered by the previous suites:
 
-Full notes: [`docs/benchmark.md`](docs/benchmark.md).
+- authorization scope mismatch;
+- validation/sanitization ordering;
+- alternative authority path;
+- revocation race / TOCTOU;
+- incomplete sensitive-field coverage;
+- sanitizer fail-open;
+- mutable audit/trace state.
+
+The lesson is simple:
+
+**green tests != independent falsification**
+
+This does not mean ordinary regression testing is ineffective. It means a reviewer using a different failure model can discover assumptions that implementation-oriented tests did not encode.
+
+The checkpoint also revealed that the original LIGHT configuration was too expansive for its intended role. Concurrent subagents and repeated research expansion can amplify orchestration cost even when elapsed wall-clock time appears modest.
+
+That observation motivated the bounded LIGHT semantics introduced in version 0.2.0.
+
+## Automatic selection
+
+The selection policy is intentionally conservative.
+
+### Default
+
+    $multi-agent <task>
+
+means LIGHT.
+
+### DEEP
+
+DEEP can be selected automatically only when the task presents a strong concrete need for broader multi-agent investigation.
+
+### MAX
+
+MAX is never selected automatically.
+
+Escalation between modes requires a new explicit invocation by the user.
 
 ## Installation
 
 Clone the repository and run:
 
-```bash
-./scripts/install.sh
-```
+    ./scripts/install.sh
 
-By default this installs the skill to:
+By default the skill is installed into:
 
-```text
-${CODEX_HOME:-$HOME/.codex}/skills/multi-agent
-```
+    ${CODEX_HOME:-$HOME/.codex}/skills/multi-agent
 
-You can also copy only the runtime skill files manually:
+You may also copy the runtime skill files manually:
 
-```bash
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills/multi-agent"
-cp SKILL.md "${CODEX_HOME:-$HOME/.codex}/skills/multi-agent/"
-cp -R agents references "${CODEX_HOME:-$HOME/.codex}/skills/multi-agent/"
-```
+    mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills/multi-agent"
+    cp SKILL.md "${CODEX_HOME:-$HOME/.codex}/skills/multi-agent/"
+    cp -R agents references "${CODEX_HOME:-$HOME/.codex}/skills/multi-agent/"
 
-Then start a new Codex session and invoke `$multi-agent` explicitly, or allow automatic selection when the task matches the skill description.
+Start a new Codex session after installation.
 
 ## Validation
 
-Run the repository validator:
+Run:
 
-```bash
-python3 scripts/validate.py
-```
+    python3 scripts/validate.py
 
-It checks:
+The validator checks the repository structure and core skill invariants.
 
-- required files;
-- frontmatter name and description;
-- `LIGHT`, `DEEP`, and `MAX` definitions;
-- research registry and adversarial review instructions;
-- `RESEARCH / PLAN / EXECUTION / VALIDATION` separation;
-- residual template placeholders.
-
-This is a repository-level sanity check, not a substitute for Codex discovery or behavioral testing.
-
-## Examples
-
-See [`examples/README.md`](examples/README.md) for invocation patterns.
+Repository validation is a sanity check. It does not guarantee future behavioral compliance by the underlying model or platform.
 
 ## Design notes
 
-- [`docs/methodology.md`](docs/methodology.md) — orchestration model.
-- [`docs/benchmark.md`](docs/benchmark.md) — anonymized progressive benchmark.
-- [`docs/design-rationale.md`](docs/design-rationale.md) — why the skill is structured this way.
-- [`docs/limitations.md`](docs/limitations.md) — what the skill cannot guarantee.
+- `docs/methodology.md` — orchestration model.
+- `docs/benchmark.md` — anonymized behavioral evaluation.
+- `docs/design-rationale.md` — design decisions.
+- `docs/limitations.md` — limitations and non-guarantees.
+- `references/modes.md` — detailed mode semantics.
+- `references/research-registry.md` — registry format and rules.
 
 ## Compatibility
 
-The repository follows the current Codex skill shape: a required `SKILL.md` with YAML frontmatter plus optional `agents/` metadata and bundled resources such as `references/` and `scripts/`.
+The repository follows the Codex skill layout:
 
-Official references:
+- `SKILL.md`
+- optional `agents/` metadata
+- bundled `references/`
+- documentation and validation scripts.
 
-- https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/skill-creator/SKILL.md
-- https://github.com/openai/skills
-- https://openai.com/academy/skills/
+The numerical agent and round limits defined by this skill are orchestration instructions, not platform-enforced resource quotas.
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See `LICENSE`.

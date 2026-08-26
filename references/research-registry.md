@@ -1,44 +1,53 @@
-# Research registry
+# Research Registry
 
-The registry is a compact, auditable map of the search. It exists to prevent duplicated effort, invisible assumption drift, and premature convergence.
+Maintain this registry internally for `deep` and `max`; use the mandatory compact form below for `light`. It may live in working notes or agent state and need not become a project artifact unless the user requests one.
 
-Do **not** record private chain-of-thought. Record externally useful research state: hypotheses, evidence, decisions, and next tests.
-
-## Recommended entry
+For `light`, record only:
 
 ```text
-ID: F3-H2
-Family: <mechanism / approach family>
-Hypothesis: <testable candidate>
-Status: OPEN | SUPPORTED | FALSIFIED | BLOCKED | DEFERRED | VERIFIED
-Evidence for:
-  - <fact, trace, code location, measurement, source>
-Evidence against:
-  - <contradiction or failed precondition>
-Would falsify:
-  - <specific observation>
-Novel next action:
-  - <new test or research step>
-Confidence: LOW | MEDIUM | HIGH
+APPROACH:
+MAIN EVIDENCE:
+RESULT:
+STATUS: blocked | pass | fail
+UNVERIFIED AREA:
 ```
 
-## Family-level registry
+Do not add a verbose chronology or the extended fields below in `light`.
 
-Also maintain a lightweight portfolio view:
+For `deep` and `max`, use one entry per approach family or material hypothesis:
 
-| Family | Why it matters | Coverage | Best candidate | Status | Next move |
-|---|---|---|---|---|---|
-| F1 | distinct mechanism | partial | H1 | open | inspect boundary |
-| F2 | independent failure model | strong | H3 | supported | adversarial review |
-| F3 | secondary surface | low | none | unexplored | allocate agent |
+```text
+FAMILY:
+HYPOTHESIS:
+OWNER / AGENT:
+STATUS: live | blocked | refuted | dominated | validated | combined
+EVIDENCE:
+RESULTS:
+PROBLEMS / COUNTEREVIDENCE:
+OPEN QUESTIONS:
+CONFIDENCE:
+NEXT HIGH-VALUE CHECK:
+ABANDONMENT REASON:
+NEW PATHS:
+```
 
-## Rules
+Also track at root level:
 
-- Group by mechanism, not wording.
-- Merge duplicate hypotheses.
-- Preserve falsified candidates long enough to prevent accidental rediscovery.
-- A `BLOCKED` path may only be reopened with a materially new mechanism or new evidence.
-- When a new finding changes another family, record the cross-link.
-- Keep confidence separate from severity or desirability.
-- A high-impact candidate requires adversarial review before `VERIFIED`.
-- At the end of each round, identify the most underexplored relevant family.
+```text
+SUCCESS CRITERIA:
+CONSTRAINTS:
+CONFIRMED FACTS:
+INFERENCES:
+ACTIVE FAMILIES:
+EXCLUDED FAMILIES:
+CONFLICTS:
+DECISION-CHANGING UNKNOWNS:
+ROUND DECISION:
+STOP ASSESSMENT:
+```
+
+Update the registry after results that change confidence, eliminate a family, expose duplication, create a new path, or alter the next round. Avoid narrating every low-value action.
+
+Before reopening a failed or abandoned line, record the new reason. It must include at least one of: new evidence, mechanism, hypothesis, implementation, information, or verification method.
+
+Confidence should reflect evidence quality and unresolved counterevidence, not agreement among agents. Similar answers from agents using the same assumptions are not independent confirmation.
